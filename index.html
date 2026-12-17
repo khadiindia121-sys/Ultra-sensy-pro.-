@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b16">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ULTRA SENSY PRO</title>
+<style>
+:root{--bg:#090b16;--panel:#15192b;--line:#30385d;--text:#f4f5ff;--muted:#a8afca;--purple:#9b72ff;--cyan:#4de4ef}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#29205a 0,transparent 35%),var(--bg);color:var(--text);font:15px system-ui,Arial,sans-serif}
+header{padding:24px 18px 18px;text-align:center;border-bottom:1px solid var(--line)}
+.logo{font-weight:950;letter-spacing:1.5px;font-size:clamp(25px,7vw,38px);background:linear-gradient(90deg,#fff,var(--purple),var(--cyan));color:transparent;background-clip:text}
+.tag{color:var(--muted);font-size:11px;letter-spacing:2px;margin-top:6px}
+main{max-width:760px;margin:auto;padding:16px;display:grid;gap:14px}
+.card{background:linear-gradient(145deg,var(--panel),#101426);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 12px 35px #0004}
+h2{font-size:17px;margin:0 0 13px}label{display:block;color:var(--muted);font-size:13px;margin:10px 0 6px}
+input,select{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0c1020;color:var(--text);font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:12px;padding:13px 16px;background:linear-gradient(90deg,var(--purple),#6d8cff);color:white;font-weight:800;font-size:15px;width:100%;margin-top:14px}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}.pills{display:flex;flex-wrap:wrap;gap:8px}.pill{padding:9px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#0c1020}.pill.active{border-color:var(--purple);color:white;background:#33245c}
+.output{display:none}.range{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0}.range:last-child{border:0}
+.suggestions{display:none;max-height:180px;overflow:auto;background:#0c1020;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+.suggestion{padding:10px 12px;border-bottom:1px solid #252b45;cursor:pointer}.suggestion:last-child{border:0}.suggestion:hover{background:#29204a}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:8px 20px 30px}
+</style>
+</head>
+<body>
+<header><div class="logo">ULTRA SENSY PRO</div><div class="tag">YOUR DEVICE • YOUR DPI • YOUR CONTROL</div></header>
+<main>
+<section class="card">
+<h2>⚙️ Device & setup</h2>
+<div class="grid">
+<div><label>Phone brand</label><select id="brand"><option>Vivo</option><option>Samsung</option><option>Redmi / Xiaomi</option><option>Realme</option><option>Oppo</option><option>iQOO</option><option>OnePlus</option><option>Motorola</option><option>Infinix</option><option>Tecno</option><option>Other</option></select></div>
+<div><label>RAM</label><select id="ram"><option>4 GB</option><option selected>6 GB</option><option>8 GB</option><option>12 GB</option><option>16 GB+</option></select></div>
+</div>
+<label>Search phone model</label>
+<input id="modelSearch" type="search" placeholder="Type model name, e.g. Vivo V21 5G" autocomplete="off">
+<div class="suggestions" id="suggestions"></div>
+<p class="muted" id="modelHelp">Search and select a model, or type your model name manually.</p>
+<div class="grid">
+<div><label>Refresh rate</label><select id="hz"><option>60 Hz</option><option>90 Hz</option><option selected>120 Hz</option><option>144 Hz</option><option>165 Hz</option><option>Unknown</option></select></div>
+<div><label>DPI (optional)</label><input id="dpi" type="number" min="1" max="1000" placeholder="e.g. 460"></div>
+</div>
+<label>Finger layout</label><div class="pills" id="fingers"><button class="pill active" data-v="2 Finger">2 Finger</button><button class="pill" data-v="3 Finger">3 Finger</button><button class="pill" data-v="4 Finger">4 Finger</button></div>
+<label>Play style</label><div class="pills" id="style"><button class="pill active" data-v="Balanced">Balanced</button><button class="pill" data-v="Rush">Rush</button><button class="pill" data-v="Scope">Scope</button></div>
+<button class="btn" id="generate">GENERATE STARTING PROFILE</button>
+<p class="muted">Sensitivity values are practice starting points, not guaranteed best settings. Test in-game and adjust gradually.</p>
+</section>
+<section class="card output" id="result">
+<h2>🎯 Your starting sensitivity profile</h2>
+<div id="profile"></div>
+<p class="muted" id="summary"></p>
+<button class="btn" id="save">SAVE PROFILE ON THIS DEVICE</button>
+</section>
+<section class="card">
+<h2>🧪 Practice mode</h2>
+<p class="muted">This is a simple in-app tap and tracking practice panel. It does not connect to or modify Free Fire.</p>
+<div style="height:150px;border:1px dashed #59618d;border-radius:14px;display:grid;place-items:center;background:#0c1020" id="practice">Tap the button to start</div>
+<button class="btn" id="practiceBtn">START PRACTICE</button>
+</section>
+</main>
+<footer>ULTRA SENSY PRO • Fan-made companion tool. Not affiliated with Garena or Free Fire.</footer>
+<script>
+const models=["Vivo V21 5G","Vivo Y50e","Vivo T3 5G","Vivo T3x 5G","Samsung Galaxy M14 5G","Samsung Galaxy A15 5G","Redmi Note 13 5G","Redmi 13 5G","Realme Narzo 70 5G","Realme P1 5G","OPPO F25 Pro 5G","iQOO Z9 5G","OnePlus Nord CE 4 Lite 5G","Moto G54 5G","Infinix Note 40 Pro 5G","Tecno Pova 7 Pro 5G"];
+const search=document.getElementById("modelSearch"), list=document.getElementById("suggestions");
+function renderMatches(){const q=search.value.trim().toLowerCase();list.innerHTML="";if(!q){list.style.display="none";return}
+const hits=models.filter(x=>x.toLowerCase().includes(q)).slice(0,12);
+hits.forEach(m=>{const d=document.createElement("div");d.className="suggestion";d.textContent=m;d.onclick=()=>{search.value=m;list.style.display="none";document.getElementById("modelHelp").textContent="Selected: "+m};list.appendChild(d)});
+const custom=document.createElement("div");custom.className="suggestion";custom.textContent='Use "'+search.value+'" as a custom model';custom.onclick=()=>{list.style.display="none";document.getElementById("modelHelp").textContent="Custom model: "+search.value};list.appendChild(custom);list.style.display="block"}
+search.addEventListener("input",renderMatches);
+document.addEventListener("click",e=>{if(!list.contains(e.target)&&e.target!==search)list.style.display="none"});
+function selected(id){return document.querySelector("#"+id+" .active").dataset.v}
+["fingers","style"].forEach(id=>document.querySelectorAll("#"+id+" .pill").forEach(b=>b.onclick=()=>{document.querySelectorAll("#"+id+" .pill").forEach(x=>x.classList.remove("active"));b.classList.add("active")}));
+document.getElementById("generate").onclick=()=>{
+const dpi=Number(document.getElementById("dpi").value)||400, hz=document.getElementById("hz").value, style=selected("style");
+let boost=style==="Rush"?5:style==="Scope"?-5:0;
+let vals=[{n:"General",v:Math.max(80,Math.min(200,170+boost+Math.round((dpi-400)/40)))},{n:"Red Dot",v:Math.max(80,Math.min(200,165+boost+Math.round((dpi-400)/45)))},{n:"2× Scope",v:Math.max(70,Math.min(200,155+boost+Math.round((dpi-400)/50)))},{n:"4× Scope",v:Math.max(60,Math.min(200,145+boost+Math.round((dpi-400)/55)))},{n:"Sniper Scope",v:Math.max(30,Math.min(150,95+Math.round((dpi-400)/80)))},{n:"Free Look",v:140}];
+document.getElementById("profile").innerHTML=vals.map(x=>`<div class="range"><span>${x.n}</span><b>${x.v}</b></div>`).join("");
+document.getElementById("summary").textContent=`${document.getElementById("brand").value} • ${search.value||"Model not specified"} • ${document.getElementById("ram").value} • ${hz} • ${selected("fingers")} • ${style} • DPI ${dpi} (default used if blank). These are experimental suggestions; device performance and personal control vary.`;
+document.getElementById("result").style.display="block";document.getElementById("result").scrollIntoView({behavior:"smooth"});
+};
+document.getElementById("save").onclick=()=>{localStorage.setItem("usp-profile",document.getElementById("profile").innerText+"\n"+document.getElementById("summary").innerText);alert("Profile saved on this device.")};
+document.getElementById("practiceBtn").onclick=()=>{const area=document.getElementById("practice");area.textContent="";area.style.position="relative";let count=0;const target=document.createElement("button");target.textContent="●";target.style.cssText="position:absolute;border:0;border-radius:50%;width:42px;height:42px;background:#9b72ff;color:white;font-size:22px";function move(){target.style.left=Math.random()*78+"%";target.style.top=Math.random()*65+"%"}target.onclick=()=>{count++;area.dataset.count=count;move();if(count>=10){area.innerHTML="Nice! 10 taps completed. Practice again?";}};area.appendChild(target);move()};
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body></html>
